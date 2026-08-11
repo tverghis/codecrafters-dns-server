@@ -3,15 +3,12 @@ use std::net::UdpSocket;
 use codecrafters_dns_server::dns::*;
 
 fn main() {
-    // You can use print statements as follows for debugging, they'll be visible when running tests.
-    println!("Logs from your program will appear here!");
-
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
 
-    let header = Header {
+    let header = HeaderSection {
         id: 1234,
-        flags: Flags {
+        flags: HeaderFlags {
             qr: QR::Response,
             opcode: Opcode::StandardQuery,
             aa: false,
@@ -21,13 +18,20 @@ fn main() {
             z: Z,
             rcode: ResponseCode::NoError,
         },
-        qdcount: 0,
+        qdcount: 1,
         ancount: 0,
         nscount: 0,
         arcount: 0,
     };
 
-    let resp = Message::new_with_parts(header);
+    let entries = vec![QuestionSectionEntry {
+        qname: QName("codecrafters.io".into()),
+        qtype: QType::A,
+        qclass: QClass::IN,
+    }];
+    let question = QuestionSection::with_entries(entries);
+
+    let resp = Message::new_with_parts(header, question);
 
     loop {
         match udp_socket.recv_from(&mut buf) {

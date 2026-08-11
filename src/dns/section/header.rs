@@ -28,7 +28,7 @@ pub enum ResponseCode {
 }
 
 #[derive(Debug)]
-pub struct Flags {
+pub struct HeaderFlags {
     pub qr: QR,
     pub opcode: Opcode,
     pub aa: bool,
@@ -39,7 +39,7 @@ pub struct Flags {
     pub rcode: ResponseCode,
 }
 
-impl Flags {
+impl HeaderFlags {
     fn as_u16(&self) -> u16 {
         (self.qr as u16) << 15
             | (self.opcode as u16) << 11
@@ -53,17 +53,17 @@ impl Flags {
 }
 
 #[derive(Debug)]
-pub struct Header {
+pub struct HeaderSection {
     pub id: u16,
-    pub flags: Flags,
+    pub flags: HeaderFlags,
     pub qdcount: u16,
     pub ancount: u16,
     pub nscount: u16,
     pub arcount: u16,
 }
 
-impl Header {
-    fn to_bytes(&self) -> [u8; 12] {
+impl HeaderSection {
+    pub fn to_bytes(&self) -> [u8; 12] {
         let flags = self.flags.as_u16();
 
         let mut output = [0; 12];
@@ -74,25 +74,6 @@ impl Header {
         output[6..8].copy_from_slice(&self.ancount.to_be_bytes());
         output[8..10].copy_from_slice(&self.nscount.to_be_bytes());
         output[10..12].copy_from_slice(&self.arcount.to_be_bytes());
-
-        output
-    }
-}
-
-#[derive(Debug)]
-pub struct Message {
-    header: Header,
-}
-
-impl Message {
-    pub fn new_with_parts(header: Header) -> Self {
-        Self { header }
-    }
-
-    pub fn to_bytes(&self) -> [u8; 12] {
-        let mut output = [0; 12];
-
-        output[0..12].copy_from_slice(&self.header.to_bytes());
 
         output
     }
