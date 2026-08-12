@@ -22,7 +22,7 @@ fn main() {
             rcode: ResponseCode::NoError,
         },
         qdcount: 1,
-        ancount: 0,
+        ancount: 1,
         nscount: 0,
         arcount: 0,
     };
