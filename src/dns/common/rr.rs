@@ -53,6 +53,10 @@ impl ResourceRecordSet {
         Self { records }
     }
 
+    pub fn count(&self) -> u16 {
+        self.records.len() as u16
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         self.records
             .iter()

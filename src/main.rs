@@ -21,10 +21,6 @@ fn main() {
             z: Z,
             rcode: ResponseCode::NoError,
         },
-        qdcount: 1,
-        ancount: 1,
-        nscount: 0,
-        arcount: 0,
     };
 
     let entries = vec![QuestionSectionEntry {

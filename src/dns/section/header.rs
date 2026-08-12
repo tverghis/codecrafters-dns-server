@@ -56,24 +56,20 @@ impl HeaderFlags {
 pub struct HeaderSection {
     pub id: u16,
     pub flags: HeaderFlags,
-    pub qdcount: u16,
-    pub ancount: u16,
-    pub nscount: u16,
-    pub arcount: u16,
 }
 
 impl HeaderSection {
-    pub fn to_bytes(&self) -> [u8; 12] {
+    pub fn to_bytes(&self, qdcount: u16, ancount: u16, nscount: u16, arcount: u16) -> [u8; 12] {
         let flags = self.flags.as_u16();
 
         let mut output = [0; 12];
 
         output[0..2].copy_from_slice(&self.id.to_be_bytes());
         output[2..4].copy_from_slice(&flags.to_be_bytes());
-        output[4..6].copy_from_slice(&self.qdcount.to_be_bytes());
-        output[6..8].copy_from_slice(&self.ancount.to_be_bytes());
-        output[8..10].copy_from_slice(&self.nscount.to_be_bytes());
-        output[10..12].copy_from_slice(&self.arcount.to_be_bytes());
+        output[4..6].copy_from_slice(&qdcount.to_be_bytes());
+        output[6..8].copy_from_slice(&ancount.to_be_bytes());
+        output[8..10].copy_from_slice(&nscount.to_be_bytes());
+        output[10..12].copy_from_slice(&arcount.to_be_bytes());
 
         output
     }

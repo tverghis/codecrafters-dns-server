@@ -29,6 +29,10 @@ impl QuestionSection {
         Self { entries }
     }
 
+    pub fn count(&self) -> u16 {
+        self.entries.len() as u16
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         self.entries
             .iter()
