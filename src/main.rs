@@ -1,6 +1,9 @@
-use std::net::UdpSocket;
+use std::{
+    net::{Ipv4Addr, UdpSocket},
+    time::Duration,
+};
 
-use codecrafters_dns_server::dns::*;
+use codecrafters_dns_server::dns::{common::*, *};
 
 fn main() {
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
@@ -25,13 +28,21 @@ fn main() {
     };
 
     let entries = vec![QuestionSectionEntry {
-        qname: QName("codecrafters.io".into()),
-        qtype: QType::A,
-        qclass: QClass::IN,
+        qname: Name("codecrafters.io".into()),
+        qtype: Type::A,
+        qclass: Class::IN,
     }];
     let question = QuestionSection::with_entries(entries);
 
-    let resp = Message::new_with_parts(header, question);
+    let answer = ResourceRecordSet::new(vec![ResourceRecord {
+        name: Name("codecrafters.io".into()),
+        typ: Type::A,
+        class: Class::IN,
+        ttl: Duration::from_secs(60),
+        data: RData::A(Ipv4Addr::new(8, 8, 8, 8)),
+    }]);
+
+    let resp = Message::new_with_parts(header, question, answer);
 
     loop {
         match udp_socket.recv_from(&mut buf) {
