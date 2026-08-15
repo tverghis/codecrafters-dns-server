@@ -67,8 +67,6 @@ impl Message {
             },
         };
 
-        dbg!(&header);
-
         let entries = vec![QuestionSectionEntry {
             qname: Name("codecrafters.io".into()),
             qtype: Type::A,
