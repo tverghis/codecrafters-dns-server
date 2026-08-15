@@ -23,6 +23,7 @@ pub enum Opcode {
     StandardQuery = 0,
     InverseQuery = 1,
     ServerStatus = 2,
+    Reserved = 3,
 }
 
 impl TryFrom<u8> for Opcode {
@@ -33,6 +34,7 @@ impl TryFrom<u8> for Opcode {
             0 => Ok(Opcode::StandardQuery),
             1 => Ok(Opcode::InverseQuery),
             2 => Ok(Opcode::ServerStatus),
+            3..=15 => Ok(Opcode::Reserved),
             _ => anyhow::bail!("could not construct Opcode from value {value}"),
         }
     }
