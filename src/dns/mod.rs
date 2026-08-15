@@ -3,8 +3,8 @@ mod section;
 
 use std::{net::Ipv4Addr, time::Duration};
 
+use anyhow::Context;
 pub use section::{header::*, question::*, *};
-use thiserror::Error;
 
 use crate::dns::common::{Class, Name, RData, ResourceRecord, ResourceRecordSet, Type};
 
@@ -42,10 +42,10 @@ impl Message {
         output
     }
 
-    pub fn respond_to_bytes(bytes: &[u8]) -> Result<Self, PacketParseError> {
+    pub fn respond_to_bytes(bytes: &[u8]) -> anyhow::Result<Self> {
         let header_bytes = bytes[0..HeaderSection::REQUIRED_BYTES]
             .try_into()
-            .map_err(|_| PacketParseError::Header)?;
+            .with_context(|| format!("invalid header bytes len {}", bytes.len()))?;
 
         let incoming_header = HeaderSection::from_bytes(header_bytes)?;
         let rcode = match incoming_header.flags.opcode {
@@ -90,14 +90,4 @@ impl Message {
             answer,
         })
     }
-}
-
-#[derive(Debug, Error)]
-pub enum PacketParseError {
-    #[error("failed to parse header section")]
-    Header,
-    #[error("failed to parse question section")]
-    Question,
-    #[error("failed to parse answer section")]
-    Answer,
 }

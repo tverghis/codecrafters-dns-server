@@ -1,5 +1,3 @@
-use crate::dns::PacketParseError;
-
 #[repr(u8)]
 #[derive(Debug, Clone, Copy)]
 pub enum QR {
@@ -8,13 +6,13 @@ pub enum QR {
 }
 
 impl TryFrom<u8> for QR {
-    type Error = PacketParseError;
+    type Error = anyhow::Error;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
             0 => Ok(QR::Query),
             1 => Ok(QR::Response),
-            _ => Err(PacketParseError::Header),
+            _ => anyhow::bail!("could not construct QR from value {value}"),
         }
     }
 }
@@ -28,14 +26,14 @@ pub enum Opcode {
 }
 
 impl TryFrom<u8> for Opcode {
-    type Error = PacketParseError;
+    type Error = anyhow::Error;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
             0 => Ok(Opcode::StandardQuery),
             1 => Ok(Opcode::InverseQuery),
             2 => Ok(Opcode::ServerStatus),
-            _ => Err(PacketParseError::Header),
+            _ => anyhow::bail!("could not construct Opcode from value {value}"),
         }
     }
 }
@@ -55,7 +53,7 @@ pub enum ResponseCode {
 }
 
 impl TryFrom<u8> for ResponseCode {
-    type Error = PacketParseError;
+    type Error = anyhow::Error;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
@@ -65,7 +63,7 @@ impl TryFrom<u8> for ResponseCode {
             3 => Ok(ResponseCode::NameError),
             4 => Ok(ResponseCode::NotImplemented),
             5 => Ok(ResponseCode::Refused),
-            _ => Err(PacketParseError::Header),
+            _ => anyhow::bail!("could not construct ResponseCode from value {value}"),
         }
     }
 }
@@ -94,7 +92,7 @@ impl HeaderFlags {
             | self.rcode as u16
     }
 
-    fn from_bytes([high, low]: [u8; 2]) -> Result<Self, PacketParseError> {
+    fn from_bytes([high, low]: [u8; 2]) -> anyhow::Result<Self> {
         let qr = QR::try_from((high >> 7) & 0x01)?;
         let opcode = Opcode::try_from((high >> 3) & 0x0f)?;
         let aa = (high & 0b0000_0100) != 0;
@@ -142,9 +140,9 @@ impl HeaderSection {
         output
     }
 
-    pub fn from_bytes(bytes: [u8; 12]) -> Result<Self, PacketParseError> {
-        let id_bytes = bytes[0..2].try_into().unwrap();
-        let flags_bytes = bytes[2..4].try_into().unwrap();
+    pub fn from_bytes(bytes: [u8; 12]) -> anyhow::Result<Self> {
+        let id_bytes = bytes[0..2].try_into()?;
+        let flags_bytes = bytes[2..4].try_into()?;
 
         let id = u16::from_be_bytes(id_bytes);
         let flags = HeaderFlags::from_bytes(flags_bytes)?;
